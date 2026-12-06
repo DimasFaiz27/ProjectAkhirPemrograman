@@ -20,3 +20,13 @@ bool sudahLewat[JUMLAH_PIPA];
 int gapSize = 7;    // Tinggi celah lubang
 int pipeWidth = 5;  // Lebar pipa   
 int jarakPipa = 28; // Jarak antar pipa lk
+
+// Fungsi menghitung tinggi lubang pipa 
+int hitungTinggiLubang(int urutan) {
+    int minTop = 3;
+    int maxTop = LINES - gapSize - 4;
+    if (maxTop <= minTop) return minTop;
+
+    int rentang = maxTop - minTop + 1;
+    return minTop + ((urutan * 5 + 3) % rentang);
+}

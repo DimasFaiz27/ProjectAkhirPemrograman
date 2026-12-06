@@ -87,3 +87,87 @@ void gambarSatuPipa(int px, int pTop) {
         }
     }
 }
+
+// Fungsi menggambar seluruh permainan
+void drawGame() {
+    erase();
+    box(stdscr, 0, 0);
+
+    // Menggambar semua pipa
+    if (has_colors()) attron(COLOR_PAIR(2));
+    for (int i = 0; i < JUMLAH_PIPA; i++) {
+        gambarSatuPipa(pipeX[i], pipeTop[i]);
+    }
+    if (has_colors()) attroff(COLOR_PAIR(2));
+
+    // Menampilkan burung
+    if (has_colors()) attron(COLOR_PAIR(1));
+    mvprintw(birdY, birdX, "(o>");
+    if (has_colors()) attroff(COLOR_PAIR(1));
+
+    // Menampilkan skor dan high score 
+    mvprintw(1, 3, " Score: %d | High Score: %d ", score, highScore);
+
+    refresh();
+}
+
+// Fungsi menggerakkan burung dan pipa
+void updateGame() {
+    // Gravitasi burung
+    birdY++;
+
+    // Cari posisi pipa paling kanan
+    int pipaPalingKanan = pipeX[0];
+    for (int i = 1; i < JUMLAH_PIPA; i++) {
+        if (pipeX[i] > pipaPalingKanan) {
+            pipaPalingKanan = pipeX[i];
+        }
+    }
+
+    // Gerakkan semua pipa ke kiri
+    for (int i = 0; i < JUMLAH_PIPA; i++) {
+        pipeX[i]--;
+
+        // Tambah skor tepat saat burung melewati pipa
+        if (!sudahLewat[i] && pipeX[i] + pipeWidth < birdX) {
+            score++;
+            sudahLewat[i] = true;
+
+            // Perbarui high score jika skor melampaui rekor
+            if (score > highScore) {
+                highScore = score;
+                newHighScore = true;
+            }
+        }
+
+        if (pipeX[i] + pipeWidth < 1) {
+            pipeX[i] = pipaPalingKanan + jarakPipa;
+            variasi++;
+            pipeTop[i] = hitungTinggiLubang(variasi);
+            sudahLewat[i] = false;
+        }
+    }
+}
+
+// Fungsi mengecek tabrakan
+bool collision() {
+    // Tabrakan dengan batas atas dan bawah layar
+    if (birdY <= 0 || birdY >= LINES - 1) {
+        return true;
+    }
+
+    // Tabrakan dengan salah satu pipa 
+    int birdKanan = birdX + 2;
+    for (int i = 0; i < JUMLAH_PIPA; i++) {
+        int pipaKiri = pipeX[i] + 1;              
+        int pipaKanan = pipeX[i] + pipeWidth - 2;
+
+        if (birdKanan >= pipaKiri && birdX <= pipaKanan) {
+            if (birdY < pipeTop[i] || birdY >= pipeTop[i] + gapSize) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}

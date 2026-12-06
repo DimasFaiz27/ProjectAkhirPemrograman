@@ -171,3 +171,21 @@ bool collision() {
 
     return false;
 }
+
+// Fungsi menampilkan game over
+void gameOver() {
+    nodelay(stdscr, FALSE);
+    erase();
+
+    mvprintw(LINES / 2 - 3, COLS / 2 - 5, "GAME OVER");
+    if (newHighScore && score > 0) {
+        mvprintw(LINES / 2 - 2, COLS / 2 - 8, "NEW HIGH SCORE!");
+    }
+    mvprintw(LINES / 2, COLS / 2 - 8, "Score     : %d", score);
+    mvprintw(LINES / 2 + 1, COLS / 2 - 8, "High Score: %d", highScore); // [4]
+    mvprintw(LINES / 2 + 3, COLS / 2 - 9, "R = Restart");
+    mvprintw(LINES / 2 + 4, COLS / 2 - 9, "Q = Quit");
+
+    refresh();
+}
+

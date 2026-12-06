@@ -189,3 +189,80 @@ void gameOver() {
     refresh();
 }
 
+// Program utama
+int main() {
+    initscr();
+    noecho();
+    cbreak();
+    curs_set(0);
+    keypad(stdscr, TRUE);
+
+    if (has_colors()) {
+        start_color();
+        init_pair(1, COLOR_YELLOW, COLOR_BLACK); // Warna burung
+        init_pair(2, COLOR_GREEN, COLOR_BLACK);  // Warna pipa
+    }
+
+    bool running = true;
+
+    while (running) {
+        erase();
+        box(stdscr, 0, 0);
+
+        mvprintw(LINES / 2 - 3, COLS / 2 - 6, "FLAPPY BIRD");
+        mvprintw(LINES / 2 - 1, COLS / 2 - 8, "High Score: %d", highScore); // [4]
+        mvprintw(LINES / 2 + 1, COLS / 2 - 12, "SPACE / W / UP = Start");
+        mvprintw(LINES / 2 + 3, COLS / 2 - 12, "Q = Quit");
+
+        refresh();
+
+        nodelay(stdscr, FALSE);
+        int key = getch();
+
+        if (key == 'q' || key == 'Q') {
+            break;
+        }
+
+        if (key != ' ' && key != 'w' && key != 'W' && key != KEY_UP) {
+            continue;
+        }
+
+        initGame();
+        nodelay(stdscr, TRUE);
+
+        bool playing = true;
+
+        while (playing) {
+            key = getch();
+
+            if (key == ' ' || key == 'w' || key == 'W' || key == KEY_UP) {
+                birdY -= 3;
+            }
+
+            updateGame();
+            drawGame();
+
+            if (collision()) {
+                playing = false;
+            }
+
+            napms(110);
+        }
+
+        gameOver();
+
+        nodelay(stdscr, FALSE);
+        int pilihan;
+        do {
+            pilihan = getch();
+        } while (pilihan != 'r' && pilihan != 'R' &&
+                 pilihan != 'q' && pilihan != 'Q');
+
+        if (pilihan == 'q' || pilihan == 'Q') {
+            running = false;
+        }
+    }
+
+    endwin();
+    return 0;
+}

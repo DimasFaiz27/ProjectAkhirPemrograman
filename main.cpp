@@ -35,7 +35,7 @@ int hitungTinggiLubang(int urutan) {
 void initGame() {
     birdY = LINES / 2;
     score = 0;
-    newHighScore = false; // [2] Reset status rekor baru tiap mulai ulang
+    newHighScore = false;
     variasi = 1;
 
     // Susun 3 pipa berderet dari kanan layar dengan jarak teratur
